@@ -12,6 +12,7 @@ const WelcomeScreen = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [showDropdown, setShowDropdown] = useState(false);
   const [showNotFound, setShowNotFound] = useState(false);
+  const [showAlreadyAttended, setShowAlreadyAttended] = useState(false);
 
   const supabaseService = useMemo(() => new SupabaseService(), []);
 
@@ -64,6 +65,11 @@ const WelcomeScreen = () => {
 
   const handleContinue = () => {
     if (selectedUser) {
+      // Check if user has already attended
+      if (selectedUser.is_attended) {
+        setShowAlreadyAttended(true);
+        return;
+      }
       setRegisteredUser(selectedUser);
       navigate("/face-capture");
     }
@@ -128,7 +134,7 @@ const WelcomeScreen = () => {
                 marginTop: "4px",
                 backgroundColor: "#FFFFFF",
                 boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
-                maxHeight: "300px",
+                maxHeight: "500px",
                 overflowY: "auto",
                 zIndex: 10,
               }}
@@ -139,33 +145,54 @@ const WelcomeScreen = () => {
                   onClick={() => handleSelectUser(user)}
                   style={{
                     padding: "16px 24px",
-                    fontSize: "32px",
-                    fontFamily: "'ITC Charter', serif",
-                    color: "#000000",
                     cursor: "pointer",
                     borderBottom: "1px solid #f0f0f0",
                     transition: "background-color 0.2s ease",
                   }}
                   onMouseEnter={(e) => {
-                    e.target.style.backgroundColor = "#f5f5f5";
+                    e.currentTarget.style.backgroundColor = "#f5f5f5";
                   }}
                   onMouseLeave={(e) => {
-                    e.target.style.backgroundColor = "#FFFFFF";
+                    e.currentTarget.style.backgroundColor = "#FFFFFF";
                   }}
                 >
-                  <span>{user.full_name}</span>
-                  {user.tag && (
-                    <span
-                      style={{
-                        marginLeft: "10px",
-                        fontSize: "18px",
-                        color: "#666666",
-                        fontStyle: "italic",
-                      }}
-                    >
-                      ({user.tag})
-                    </span>
-                  )}
+                  <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                    <div style={{ display: "flex", alignItems: "center" }}>
+                      <span
+                        style={{
+                          fontSize: "32px",
+                          fontFamily: "'ITC Charter', serif",
+                          color: "#000000",
+                        }}
+                      >
+                        {user.full_name}
+                      </span>
+                      {user.tag && (
+                        <span
+                          style={{
+                            marginLeft: "10px",
+                            fontSize: "18px",
+                            color: "#666666",
+                            fontStyle: "italic",
+                            fontFamily: "'ITC Charter', serif",
+                          }}
+                        >
+                          ({user.tag})
+                        </span>
+                      )}
+                    </div>
+                    {user.email && (
+                      <div
+                        style={{
+                          fontSize: "24px",
+                          color: "#666666",
+                          fontFamily: "'ITC Charter', serif",
+                        }}
+                      >
+                        {user.email}
+                      </div>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>
@@ -182,6 +209,7 @@ const WelcomeScreen = () => {
               <button
                 onClick={handleRegister}
                 style={{
+                  width: "100%",
                   padding: "24px 60px",
                   fontSize: "72px",
                   fontWeight: "600",
@@ -209,8 +237,70 @@ const WelcomeScreen = () => {
         </div>
       </div>
 
+      {/* Already Attended Message */}
+      {showAlreadyAttended && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: "rgba(0, 0, 0, 0.7)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 1000,
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: "#FFFFFF",
+              padding: "60px",
+              borderRadius: "0",
+              textAlign: "center",
+              maxWidth: "800px",
+            }}
+          >
+            <h2
+              style={{
+                fontFamily: "'ITC Charter', serif",
+                fontSize: "48px",
+                fontWeight: "700",
+                color: "#000000",
+                marginBottom: "30px",
+              }}
+            >
+              Already Participated
+            </h2>
+            <button
+              onClick={() => {
+                setShowAlreadyAttended(false);
+                setSelectedUser(null);
+                setSearchQuery("");
+              }}
+              style={{
+                padding: "20px 60px",
+                fontSize: "36px",
+                fontWeight: "600",
+                fontFamily: "'ITC Charter', serif",
+                backgroundColor: "#FD5108",
+                color: "white",
+                border: "none",
+                borderRadius: "0",
+                cursor: "pointer",
+                transition: "all 0.3s ease",
+                textTransform: "uppercase",
+              }}
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Continue Button - Fixed at bottom */}
-      {selectedUser && (
+      {selectedUser && !showAlreadyAttended && (
         <button
           onClick={handleContinue}
           style={{

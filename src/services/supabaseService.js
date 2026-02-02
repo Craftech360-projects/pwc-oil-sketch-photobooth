@@ -304,7 +304,7 @@ class SupabaseService {
           full_name: fullName,
           email: email,
           tag: tag,
-          is_attended: true,
+          is_attended: false,
         })
         .select()
         .single();
@@ -318,6 +318,58 @@ class SupabaseService {
     } catch (error) {
       console.error("Error registering user:", error);
       return null;
+    }
+  }
+
+  /**
+   * Mark user as attended after successful photobooth completion
+   */
+  async markUserAttended(userId) {
+    try {
+      console.log("markUserAttended called with userId:", userId);
+
+      // First, verify the user exists
+      const { data: existingUser, error: selectError } = await this.client
+        .from(appConfig.tables.users)
+        .select("*")
+        .eq("id", userId)
+        .single();
+
+      console.log("User lookup result:", { existingUser, selectError });
+
+      if (selectError || !existingUser) {
+        console.error("User not found in database:", userId, selectError);
+        return false;
+      }
+
+      // Get current timestamp in IST
+      const now = new Date();
+
+      const { data, error } = await this.client
+        .from(appConfig.tables.users)
+        .update({
+          is_attended: true,
+          attended_at: now.toISOString()
+        })
+        .eq("id", userId)
+        .select();
+
+      console.log("markUserAttended response:", { data, error });
+
+      if (error) {
+        console.error("Error marking user as attended:", error);
+        return false;
+      }
+
+      if (data && data.length === 0) {
+        console.error("Update query returned 0 rows - user ID not found:", userId);
+        return false;
+      }
+
+      return true;
+    } catch (error) {
+      console.error("Error marking user as attended:", error);
+      return false;
     }
   }
 }

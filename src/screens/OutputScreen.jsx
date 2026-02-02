@@ -146,6 +146,24 @@ const OutputScreen = () => {
 
         // Also update the record in database with composite image
         await supabaseService.updateOutputImage(uniqueId, uploadedUrl);
+
+
+        // Mark user as attended after successful photobooth completion
+        console.log("Attempting to mark user as attended:", {
+          registeredUser,
+          userId: registeredUser?.id,
+        });
+
+        if (registeredUser?.id) {
+          const success = await supabaseService.markUserAttended(registeredUser.id);
+          console.log("Mark user attended result:", success);
+
+          if (!success) {
+            console.error("Failed to mark user as attended");
+          }
+        } else {
+          console.error("No registered user ID found:", registeredUser);
+        }
       }
     } catch (error) {
       console.error("Error generating composite image:", error);
@@ -417,26 +435,26 @@ const OutputScreen = () => {
         </div>
 
         <button
-            onClick={handleStartOver}
-            disabled={isGenerating}
-            style={{
-              width: "100%",
-              height: "136px",
-              fontSize: "72px",
-              fontWeight: "600",
-              fontFamily: "'ITC Charter', serif",
-              backgroundColor: "#FD5108",
-              color: "white",
-              border: "none",
-              borderRadius: "0",
-              cursor: isGenerating ? "not-allowed" : "pointer",
-              opacity: isGenerating ? 0.5 : 1,
-              transition: "all 0.3s ease",
-              textTransform: "uppercase",
-            }}
-          >
-            HOME
-          </button>
+          onClick={handleStartOver}
+          disabled={isGenerating}
+          style={{
+            width: "100%",
+            height: "136px",
+            fontSize: "72px",
+            fontWeight: "600",
+            fontFamily: "'ITC Charter', serif",
+            backgroundColor: "#FD5108",
+            color: "white",
+            border: "none",
+            borderRadius: "0",
+            cursor: isGenerating ? "not-allowed" : "pointer",
+            opacity: isGenerating ? 0.5 : 1,
+            transition: "all 0.3s ease",
+            textTransform: "uppercase",
+          }}
+        >
+          HOME
+        </button>
       </div>
     </div>
   );

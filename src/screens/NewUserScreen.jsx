@@ -87,7 +87,7 @@ const NewUserScreen = () => {
         backgroundColor: "#FDEEE4",
         display: "flex",
         flexDirection: "column",
-        padding: "50px 50px 250px 50px", // Increased bottom padding to clear fixed button
+        padding: "50px 50px 220px 50px", // Bottom padding to clear fixed button
         boxSizing: "border-box",
         position: "relative",
         overflowY: "auto",
@@ -183,33 +183,56 @@ const NewUserScreen = () => {
             {error}
           </div>
         )}
+
+        {/* Continue Button - Below Form */}
+        <button
+          onClick={handleContinue}
+          disabled={isSubmitting}
+          style={{
+            width: "100%",
+            marginTop: "40px",
+            height: "136px",
+            fontSize: "72px",
+            fontWeight: "600",
+            fontFamily: "'ITC Charter', serif",
+            backgroundColor: "#FD5108",
+            color: "white",
+            border: "none",
+            borderRadius: "0",
+            cursor: isSubmitting ? "not-allowed" : "pointer",
+            opacity: isSubmitting ? 0.7 : 1,
+            transition: "all 0.3s ease",
+            textTransform: "uppercase",
+            letterSpacing: "4px",
+          }}
+        >
+          {isSubmitting ? "SUBMITTING..." : "CONTINUE"}
+        </button>
       </div>
 
-      {/* Continue Button */}
+      {/* Back to Home Button - Fixed at Bottom */}
       <button
-        onClick={handleContinue}
-        disabled={isSubmitting}
+        onClick={() => navigate("/")}
         style={{
           position: "fixed",
           bottom: "40px",
           left: "50px",
           right: "50px",
-          padding: "30px",
+          height: "136px",
           fontSize: "72px",
           fontWeight: "600",
           fontFamily: "'ITC Charter', serif",
-          backgroundColor: "#FD5108",
-          color: "white",
-          border: "none",
+          backgroundColor: "transparent",
+          color: "#FD5108",
+          border: "2px solid #FD5108",
           borderRadius: "0",
-          cursor: isSubmitting ? "not-allowed" : "pointer",
-          opacity: isSubmitting ? 0.7 : 1,
+          cursor: "pointer",
           transition: "all 0.3s ease",
           textTransform: "uppercase",
           letterSpacing: "4px",
         }}
       >
-        {isSubmitting ? "SUBMITTING..." : "CONTINUE"}
+        BACK TO HOME
       </button>
     </div>
   );
